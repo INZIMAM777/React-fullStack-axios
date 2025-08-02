@@ -1,0 +1,7 @@
+Const GetApi=()=>{
+    return(
+        <>
+        
+        </>
+    )
+}

@@ -1,0 +1,143 @@
+import { useEffect, useState } from "react";
+import { deleteApi, getApi, postApi } from "../api/GetApi";
+
+export const Posts = () => {
+  const [data, setData] = useState([]);
+  const [detail, setDetail]=useState({
+    Title:'',
+    Body:''
+  })
+
+  const handleChange=(e)=>{
+    const { name, value } = e.target;
+    setDetail((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  }
+
+
+  // for get data
+  const getApidata = async () => {
+    const res = await getApi();
+    // console.log(res.data);
+    setData(res.data);
+  };
+  useEffect(() => {
+    getApidata();
+  }, []);
+  
+  
+  // for delete data
+  const handleDelete = async (id) => {
+    try{
+      const res=await deleteApi(id);
+      if(res.status===200){
+        setData((prev) => prev.filter((currEle) =>currEle.id !== id ));
+        console.log(`Post with id ${id} deleted successfully.`);
+      }
+      else{
+        console.log(`Error Status: ${res.status}, Unable to delete post with id ${id}.`);
+      }
+    }
+    catch(error){
+      console.log(error)
+    }
+  }
+
+  
+  // for post data
+   const handleSumbit=async(e)=>{
+    e.preventDefault();
+    const res=await postApi(detail)
+    console.log(res.data)
+    if(res.status===201){
+      setData((data)=>[...data,res.data])
+      setDetail({ Title: '', Body: '' }); // Reset the form fields
+      console.log("Post added successfully.");
+    }
+  }
+  return (
+    <>
+    <section>
+      <form>
+        Title:
+        <input type="text" name="Title" value={detail.Title} onChange={handleChange} placeholder="Title"/>
+        Body: 
+        <input type="text" name="Body" value={detail.Body} onChange={handleChange} placeholder="Body"/>
+        <button onSubmit={(e)=>handleSumbit(e)}>Add</button>
+      </form>
+    </section> 
+
+    <section>
+        <ol style={styles.ol}>
+        {data.map((currEle) => (
+          <li key={currEle.id} style={styles.li}>
+            <p style={styles.p}>Id: {currEle.id}</p>
+            <h2 style={styles.h2}>Title: {currEle.title}</h2>
+            <p style={styles.p}>Body: {currEle.body}</p>
+            <div>
+              <button style={{ ...styles.button, ...styles.editBtn }}>
+                Edit
+              </button>
+              <button type="" onClick={() => handleDelete(currEle.id)} style={{ ...styles.button, ...styles.deleteBtn }}>
+                Delete
+              </button>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+      
+    </>
+  );
+};
+const styles = {
+  ol: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+    gap: "1rem",
+    padding: "1rem",
+    margin: "1rem auto",
+    maxWidth: "1200px",
+    backgroundColor: "#121212",
+  },
+  li: {
+    background: "#1e1e1e",
+    border: "1px solid #2c2c2c",
+    padding: "1rem",
+    borderRadius: "0.75rem",
+    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3)",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+    transition: "transform 0.2s ease, box-shadow 0.2s ease",
+  },
+  h2: {
+    fontSize: "1.1rem",
+    color: "#ffffff",
+    marginBottom: "0.5rem",
+  },
+  p: {
+    fontSize: "0.95rem",
+    color: "#cccccc",
+    marginBottom: "1rem",
+  },
+  button: {
+    marginRight: "0.5rem",
+    padding: "0.5rem 1rem",
+    fontSize: "0.9rem",
+    border: "none",
+    borderRadius: "0.5rem",
+    cursor: "pointer",
+    transition: "background 0.2s ease",
+  },
+  editBtn: {
+    backgroundColor: "#4caf50",
+    color: "#ffffff",
+  },
+  deleteBtn: {
+    backgroundColor: "#e53935",
+    color: "#ffffff",
+  },
+};

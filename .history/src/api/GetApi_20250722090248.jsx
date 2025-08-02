@@ -1,0 +1,8 @@
+Const etApi=()=>{
+    
+    return(
+        <>
+
+        </>
+    )
+}

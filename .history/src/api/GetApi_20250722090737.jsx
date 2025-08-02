@@ -1,0 +1,11 @@
+
+import axios from 'axios';
+
+
+const apiUrl=axios.create({
+    baseURL:'https://jsonplaceholder.typicode.com'
+})
+
+export const getApi=()=>{
+    return apiUrl.get('/posts')
+}
